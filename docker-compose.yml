@@ -174,7 +174,7 @@ services:
     expose:
       - "${INTERFACE_HTTPS_PORT:-443}"
     volumes:
-      - "./certificates/web_certificates/:/www/certs/:ro"
+      - /opt/dfir-iris/certificates:/www/certs/:ro
     networks:
       - iris_frontend
     restart: always
