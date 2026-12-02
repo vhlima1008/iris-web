@@ -171,8 +171,8 @@ services:
       - KEY_FILENAME
       - IRIS_AUTHENTICATION_TYPE
       - IRIS_CERT_RELOAD_INTERVAL=${IRIS_CERT_RELOAD_INTERVAL:-60}
-    ports:
-      - "${INTERFACE_HTTPS_PORT:-443}:${INTERFACE_HTTPS_PORT:-443}"
+    expose:
+      - "${INTERFACE_HTTPS_PORT:-443}"
     volumes:
       - "./certificates/web_certificates/:/www/certs/:ro"
     networks:
