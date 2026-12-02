@@ -157,6 +157,24 @@ services:
         condition: service_healthy
       frontend:
         condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      # HTTP router
+      - "traefik.http.routers.dfir-iris-web.rule=Host(`iris.vhstudio.com.br`)"
+      - "traefik.http.routers.dfir-iris-web.entrypoints=web"
+      - "traefik.http.routers.dfir-iris-web.middlewares=redirect-to-https@file"
+      - "traefik.http.routers.dfir-iris-web.service=dfir-iris"
+      # HTTPS router
+      - "traefik.http.routers.dfir-iris-secure.rule=Host(`iris.vhstudio.com.br`)"
+      - "traefik.http.routers.dfir-iris-secure.entrypoints=websecure"
+      - "traefik.http.routers.dfir-iris-secure.tls=true"
+      - "traefik.http.routers.dfir-iris-secure.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.dfir-iris-secure.service=dfir-iris"
+      # Internal HTTPS upstream
+      - "traefik.http.services.dfir-iris.loadbalancer.server.port=443"
+      - "traefik.http.services.dfir-iris.loadbalancer.server.scheme=https"
+      - "traefik.http.services.dfir-iris.loadbalancer.serverstransport=dfir-iris-transport@file"
     environment:
       # Defaults so a bare `docker compose up` works without the operator
       # having to remember these — nginx's config template blows up with
@@ -177,6 +195,7 @@ services:
       - /opt/dfir-iris/certificates:/www/certs/:ro
     networks:
       - iris_frontend
+      - dokploy-network
     restart: always
 
   frontend:
@@ -242,3 +261,5 @@ networks:
     name: iris_backend
   iris_frontend:
     name: iris_frontend
+  dokploy-network:
+    external: true
